@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Copper — E-Commerce Backend &amp; Admin Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-row">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 14c2.5-4 5.5-4 8 0s5.5 4 8 0" />
+            <path d="M4 9c2.5-4 5.5-4 8 0s5.5 4 8 0" />
+          </svg>
+        </div>
+        <span class="brand-name">Copper</span>
+        <button class="sidebar-close-btn" id="sidebarCloseBtn" type="button" aria-label="Close navigation">&times;</button>
+      </div>
+
+      <div class="user-card" id="sidebarUserCard">
+        <div class="avatar-badge" id="sidebarAvatar">G</div>
+        <div class="user-card-meta">
+          <div class="user-card-name" id="sidebarUserName">Guest Visitor</div>
+          <div class="user-card-role" id="sidebarUserRole">PUBLIC</div>
+        </div>
+      </div>
+
+      <nav class="nav-groups" aria-label="Main navigation">
+        <div class="nav-group">
+          <div class="nav-group-label">STOREFRONT</div>
+          <button class="nav-item active" data-view="shop" type="button">
+            <span class="nav-icon">&#9783;</span>
+            <span>Browse Shop</span>
+          </button>
+          <button class="nav-item" data-view="my-orders" type="button">
+            <span class="nav-icon">&#128230;</span>
+            <span>My Orders</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">ADMIN CONSOLE</div>
+          <button class="nav-item" data-view="admin-dashboard" type="button">
+            <span class="nav-icon">&#9635;</span>
+            <span>Dashboard</span>
+          </button>
+          <button class="nav-item" data-view="admin-products" type="button">
+            <span class="nav-icon">&#128722;</span>
+            <span>Products &amp; Stock</span>
+          </button>
+          <button class="nav-item" data-view="admin-orders" type="button">
+            <span class="nav-icon">&#128196;</span>
+            <span>Manage Orders</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">DEVELOPER</div>
+          <button class="nav-item" data-view="api-explorer" type="button">
+            <span class="nav-icon">&lt;/&gt;</span>
+            <span>API Explorer</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="demo-switcher">
+          <div class="demo-switcher-title">Quick Demo Login</div>
+          <div class="demo-switcher-btns">
+            <button class="btn-chip" id="quickCustomerBtn" type="button">Customer</button>
+            <button class="btn-chip btn-chip-copper" id="quickAdminBtn" type="button">Admin</button>
+          </div>
+        </div>
+        <button class="nav-item nav-logout hidden" id="logoutBtn" type="button">
+          <span class="nav-icon">&#8617;</span>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open menu">&#9776;</button>
+          <div class="breadcrumb">
+            <span class="crumb-muted">Home</span>
+            <span class="crumb-sep">/</span>
+            <span class="crumb-active" id="breadcrumbCurrent">Browse Shop</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="topbar-search">
+            <span class="search-icon">&#128269;</span>
+            <input type="search" id="globalSearchInput" placeholder="Search products, SKU, category..." />
+          </div>
+
+          <button class="cart-trigger" id="openCartBtn" type="button">
+            <span>&#128722; Cart</span>
+            <span class="cart-badge" id="cartBadge">0</span>
+          </button>
+
+          <button class="account-pill" id="openAuthBtn" type="button">
+            <span class="avatar-dot" id="topbarAvatar">?</span>
+            <span class="account-pill-text">
+              <strong id="topbarName">Sign In</strong>
+              <small id="topbarRole">Customer / Admin</small>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area" id="contentArea">
+        <!-- Toast Banner -->
+        <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+        <!-- VIEW 1: SHOP -->
+        <section class="view active" id="view-shop">
+          <div class="page-hero">
+            <div>
+              <h1 class="page-title" id="shopGreeting">Copper Hardware &amp; Workspace Store</h1>
+              <p class="page-subtitle" id="shopDateLine">Browse curated tech gear, filter by category &amp; price, and check out via REST API.</p>
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-secondary" id="openApiFromShopBtn" type="button">&lt;/&gt; Inspect API</button>
+              <button class="btn btn-primary" id="heroAuthBtn" type="button">Sign In / Switch Role</button>
+            </div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="filter-bar card">
+            <div class="category-pills" id="categoryPills">
+              <button class="pill active" data-category="All" type="button">All</button>
+            </div>
+            <div class="filter-controls">
+              <label class="inline-field">
+                <span>Min &#8377;</span>
+                <input type="number" id="minPriceInput" min="0" placeholder="0" />
+              </label>
+              <label class="inline-field">
+                <span>Max &#8377;</span>
+                <input type="number" id="maxPriceInput" min="0" placeholder="5000" />
+              </label>
+              <select id="sortSelect" aria-label="Sort products">
+                <option value="newest">Newest First</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="name_asc">Name: A to Z</option>
+              </select>
+              <button class="btn btn-ghost" id="resetFiltersBtn" type="button">Reset</button>
+            </div>
+          </div>
+
+          <!-- Product Grid -->
+          <div class="product-grid" id="productGrid"></div>
+        </section>
+
+        <!-- VIEW 2: MY ORDERS -->
+        <section class="view" id="view-my-orders">
+          <div class="page-hero">
+            <div>
+              <h1 class="page-title">My Orders</h1>
+              <p class="page-subtitle">Track orders placed from your account via <code>GET /api/orders/my-orders</code>.</p>
+            </div>
+            <button class="btn btn-primary" id="refreshMyOrdersBtn" type="button">Refresh Orders</button>
+          </div>
+          <div id="myOrdersContainer" class="orders-stack"></div>
+        </section>
+
+        <!-- VIEW 3: ADMIN DASHBOARD -->
+        <section class="view" id="view-admin-dashboard">
+          <div class="page-hero">
+            <div>
+              <h1 class="page-title" id="adminGreeting">Good morning, Shashwat!</h1>
+              <p class="page-subtitle" id="adminDateLine"></p>
+            </div>
+            <button class="btn btn-primary" id="quickAddProductHeroBtn" type="button">+ Quick Add Product &rarr;</button>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card card">
+              <div class="kpi-top">
+                <span class="kpi-label">TOTAL REVENUE</span>
+                <span class="kpi-icon kpi-icon-peach">&#8377;</span>
+              </div>
+              <div class="kpi-value" id="kpiRevenue">&#8377;0</div>
+              <div class="kpi-meta kpi-up">Live from non-cancelled orders</div>
+            </div>
+            <div class="kpi-card card">
+              <div class="kpi-top">
+                <span class="kpi-label">TOTAL ORDERS</span>
+                <span class="kpi-icon kpi-icon-sand">&#128203;</span>
+              </div>
+              <div class="kpi-value" id="kpiOrders">0</div>
+              <div class="kpi-meta kpi-up">All customer orders</div>
+            </div>
+            <div class="kpi-card card">
+              <div class="kpi-top">
+                <span class="kpi-label">ACTIVE PRODUCTS</span>
+                <span class="kpi-icon kpi-icon-cream">&#128717;</span>
+              </div>
+              <div class="kpi-value" id="kpiProducts">0</div>
+              <div class="kpi-meta" id="kpiProductsSub">In-stock catalog items</div>
+            </div>
+            <div class="kpi-card card">
+              <div class="kpi-top">
+                <span class="kpi-label">PENDING ORDERS</span>
+                <span class="kpi-icon kpi-icon-amber">&#9201;</span>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value" id="kpiPending">0</span>
+                <span class="badge badge-pending" id="kpiPendingBadge">0 new</span>
+              </div>
+              <div class="kpi-meta">Requires fulfillment</div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="card quick-actions-card">
+            <div class="section-eyebrow">QUICK ACTIONS</div>
+            <div class="quick-actions-row">
+              <button class="btn btn-primary" id="qaAddProductBtn" type="button">+ Add Product</button>
+              <button class="btn btn-secondary" id="qaManageOrdersBtn" type="button">&#128230; Manage Orders</button>
+              <button class="btn btn-secondary" id="qaManageProductsBtn" type="button">&#128722; Inventory Catalog</button>
+              <button class="btn btn-secondary" id="qaStorefrontBtn" type="button">&#128065; Customer Storefront</button>
+              <button class="btn btn-secondary" id="qaApiBtn" type="button">&lt;/&gt; API Explorer</button>
+            </div>
+          </div>
+
+          <!-- Two Column Panels -->
+          <div class="dashboard-split">
+            <div class="card panel-card">
+              <div class="panel-header">
+                <h2>Recent Orders</h2>
+                <button class="link-btn" id="viewAllOrdersLink" type="button">View all</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ORDER</th>
+                      <th>CUSTOMER</th>
+                      <th>ITEMS</th>
+                      <th>AMOUNT</th>
+                      <th>STATUS</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentOrdersTbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card panel-card">
+              <div class="panel-header">
+                <h2>Inventory Alerts</h2>
+                <button class="link-btn" id="manageInventoryLink" type="button">Manage</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>PRODUCT</th>
+                      <th>SKU</th>
+                      <th>STOCK</th>
+                      <th>LEVEL</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inventoryAlertsTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: ADMIN PRODUCTS -->
+        <section class="view" id="view-admin-products">
+          <div class="page-hero">
+            <div>
+              <h1 class="page-title">Products &amp; Inventory</h1>
+              <p class="page-subtitle">Add, edit, and delete catalog items via <code>POST/PUT/DELETE /api/products</code>.</p>
+            </div>
+            <button class="btn btn-primary" id="addProductBtn" type="button">+ Add Product</button>
+          </div>
+
+          <div class="card table-card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>PRODUCT</th>
+                    <th>SKU</th>
+                    <th>CATEGORY</th>
+                    <th>PRICE</th>
+                    <th>STOCK</th>
+                    <th>ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody id="adminProductsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: ADMIN ORDERS -->
+        <section class="view" id="view-admin-orders">
+          <div class="page-hero">
+            <div>
+              <h1 class="page-title">Manage Orders</h1>
+              <p class="page-subtitle">Update order fulfillment status via <code>PATCH /api/orders/:id/status</code>.</p>
+            </div>
+            <div class="hero-actions">
+              <select id="adminOrderStatusFilter" aria-label="Filter orders by status">
+                <option value="All">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Processing">Processing</option>
+                <option value="Shipped">Shipped</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              <button class="btn btn-secondary" id="refreshAdminOrdersBtn" type="button">Refresh</button>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ORDER ID</th>
+                    <th>CUSTOMER</th>
+                    <th>ITEMS</th>
+                    <th>TOTAL</th>
+                    <th>STATUS</th>
+                    <th>UPDATE STATUS</th>
+                  </tr>
+                </thead>
+                <tbody id="adminOrdersTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: API EXPLORER -->
+        <section class="view" id="view-api-explorer">
+          <div class="page-hero">
+            <div>
+              <h1 class="page-title">Interactive REST API Explorer</h1>
+              <p class="page-subtitle">Test every Assignment 2 endpoint live using your active JWT Bearer token.</p>
+            </div>
+            <button class="btn btn-secondary" id="copyTokenBtn" type="button">Copy Active JWT</button>
+          </div>
+
+          <div class="api-explorer-grid">
+            <div class="card api-list-card">
+              <h3>Endpoints</h3>
+              <div id="apiEndpointList" class="endpoint-list"></div>
+            </div>
+
+            <div class="card api-runner-card">
+              <div class="api-runner-header">
+                <span class="method-pill" id="runnerMethod">GET</span>
+                <input type="text" id="runnerPath" class="runner-path-input" value="/api/products" />
+                <button class="btn btn-primary" id="runApiBtn" type="button">Send Request</button>
+              </div>
+              <div class="runner-section">
+                <label for="runnerBody">Request JSON Body</label>
+                <textarea id="runnerBody" rows="7" spellcheck="false"></textarea>
+              </div>
+              <div class="runner-section">
+                <div class="runner-res-meta">
+                  <span>Response</span>
+                  <span id="runnerStatus" class="status-code-pill">Ready</span>
+                </div>
+                <pre id="runnerResponse" class="code-output">{ "message": "Click Send Request to invoke the live backend API." }</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-Over Cart Drawer -->
+  <div class="drawer-backdrop hidden" id="cartBackdrop"></div>
+  <aside class="drawer hidden" id="cartDrawer" aria-label="Shopping Cart">
+    <div class="drawer-header">
+      <div>
+        <h2>Shopping Cart</h2>
+        <p class="drawer-sub">Totals calculated dynamically on the server</p>
+      </div>
+      <button class="icon-close-btn" id="closeCartBtn" type="button" aria-label="Close cart">&times;</button>
+    </div>
+    <div class="drawer-body" id="cartItemsContainer"></div>
+    <div class="drawer-footer">
+      <div class="cart-summary-row">
+        <span>Server Subtotal</span>
+        <strong id="cartTotalValue">&#8377;0</strong>
+      </div>
+      <div class="checkout-field">
+        <label for="shippingAddressInput">Shipping Address</label>
+        <input type="text" id="shippingAddressInput" placeholder="e.g. 42 Indiranagar, Bengaluru" value="42 Indiranagar 100ft Rd, Bengaluru" />
+      </div>
+      <div class="drawer-actions">
+        <button class="btn btn-ghost" id="clearCartBtn" type="button">Clear Cart</button>
+        <button class="btn btn-primary" id="placeOrderBtn" type="button">Place Order &rarr;</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop hidden" id="authModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="authModalTitle">Sign in to Copper</h2>
+        <button class="icon-close-btn" id="closeAuthModalBtn" type="button">&times;</button>
+      </div>
+
+      <div class="tab-switch">
+        <button class="tab-btn active" id="loginTabBtn" type="button">Login</button>
+        <button class="tab-btn" id="registerTabBtn" type="button">Register</button>
+      </div>
+
+      <form id="authForm" class="modal-form">
+        <div class="form-field hidden" id="registerNameField">
+          <label for="authName">Full Name</label>
+          <input type="text" id="authName" placeholder="Priya Sharma" />
+        </div>
+        <div class="form-field">
+          <label for="authEmail">Email Address</label>
+          <input type="email" id="authEmail" required placeholder="customer@copper.store" />
+        </div>
+        <div class="form-field">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" required placeholder="Minimum 6 characters" />
+        </div>
+        <button class="btn btn-primary btn-block" id="authSubmitBtn" type="submit">Sign In</button>
+      </form>
+
+      <div class="demo-creds-box">
+        <div class="demo-creds-title">One-Click Demo Accounts</div>
+        <div class="demo-creds-grid">
+          <button class="btn btn-secondary" id="modalDemoCustomerBtn" type="button">
+            Customer (Priya)<br /><small>customer@copper.store</small>
+          </button>
+          <button class="btn btn-secondary" id="modalDemoAdminBtn" type="button">
+            Admin (Shashwat)<br /><small>admin@copper.store</small>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Add/Edit Modal -->
+  <div class="modal-backdrop hidden" id="productModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="productModalTitle">Add New Product</h2>
+        <button class="icon-close-btn" id="closeProductModalBtn" type="button">&times;</button>
+      </div>
+      <form id="productForm" class="modal-form">
+        <input type="hidden" id="prodIdInput" />
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="prodNameInput">Product Name</label>
+            <input type="text" id="prodNameInput" required placeholder="Wireless Earbuds Pro" />
+          </div>
+          <div class="form-field">
+            <label for="prodSkuInput">SKU</label>
+            <input type="text" id="prodSkuInput" placeholder="SKU-0201" />
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-field">
+            <label for="prodCategoryInput">Category</label>
+            <input type="text" id="prodCategoryInput" required placeholder="Audio" />
+          </div>
+          <div class="form-field">
+            <label for="prodPriceInput">Price (&#8377;)</label>
+            <input type="number" id="prodPriceInput" min="0" step="0.01" required placeholder="1299" />
+          </div>
+          <div class="form-field">
+            <label for="prodStockInput">Stock</label>
+            <input type="number" id="prodStockInput" min="0" step="1" required placeholder="15" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="prodImageInput">Image URL (optional)</label>
+          <input type="text" id="prodImageInput" placeholder="https://..." />
+        </div>
+        <div class="form-field">
+          <label for="prodDescInput">Description</label>
+          <textarea id="prodDescInput" rows="3" placeholder="Short product description..."></textarea>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Save Product</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Product Detail Modal -->
+  <div class="modal-backdrop hidden" id="detailModal">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <h2 id="detailTitle">Product Details</h2>
+        <button class="icon-close-btn" id="closeDetailModalBtn" type="button">&times;</button>
+      </div>
+      <div id="detailContent" class="detail-body"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
