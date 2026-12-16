@@ -2,6 +2,9 @@
 
 Full-featured RESTful E-Commerce Backend API (Assignment 2) built with **Node.js**, **Express**, **bcryptjs**, and **JWT**, bundled with an interactive **Copper Storefront, Admin Console, and API Explorer** live demo.
 
+- **Live Demo:** https://copper-ecommerce-api.vercel.app
+- **GitHub Repository:** https://github.com/Shivamkr2307/copper-ecommerce-api
+
 ## Features
 
 - **Authentication & Role-Based Access Control (RBAC)**
